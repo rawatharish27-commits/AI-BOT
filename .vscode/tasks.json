@@ -1,0 +1,31 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Build SMC Android APK",
+			"type": "shell",
+			"command": "gradle",
+			"args": [
+				":app:assembleDebug",
+				"--no-daemon"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build SMC Android APK with SDK",
+			"type": "shell",
+			"command": "env",
+			"args": [
+				"ANDROID_HOME=/tmp/android-sdk",
+				"gradle",
+				":app:assembleDebug",
+				"--no-daemon"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}
