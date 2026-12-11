@@ -26,6 +26,55 @@
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Run SMC Browser Preview",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"web-preview/server.mjs"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run SMC Android Emulator",
+			"type": "shell",
+			"command": "sudo",
+			"args": [
+				"-A",
+				"setpriv",
+				"--reuid=1000",
+				"--regid=1000",
+				"--groups=109",
+				"--",
+				"env",
+				"HOME=/home/codespace",
+				"USER=codespace",
+				"LOGNAME=codespace",
+				"ANDROID_USER_HOME=/home/codespace/.android",
+				"ANDROID_AVD_HOME=/home/codespace/.android/avd",
+				"ANDROID_HOME=/tmp/android-sdk",
+				"ANDROID_SDK_ROOT=/tmp/android-sdk",
+				"LD_LIBRARY_PATH=/tmp/android-runtime-libs/usr/lib/x86_64-linux-gnu",
+				"/tmp/android-sdk/emulator/emulator",
+				"-avd",
+				"SMC_API35",
+				"-no-window",
+				"-no-audio",
+				"-no-boot-anim",
+				"-no-snapshot",
+				"-accel",
+				"on",
+				"-gpu",
+				"swiftshader_indirect",
+				"-memory",
+				"2048"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
 		}
 	]
 }

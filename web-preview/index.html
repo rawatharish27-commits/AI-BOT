@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f19">
+  <title>SMC Trading Desk · Browser Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f19;
+      --surface: #121a27;
+      --raised: #192333;
+      --text: #f3f6fb;
+      --muted: #91a0b4;
+      --green: #00d99a;
+      --amber: #ffb84d;
+      --red: #ff5c68;
+      --blue: #54c7ff;
+      --purple: #a992ff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, select { font: inherit; }
+    .app { max-width: 1080px; margin: auto; padding: 18px 22px 48px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-size: 17px; font-weight: 800; letter-spacing: .04em; }
+    .subtitle, .muted, small { color: var(--muted); }
+    .subtitle { margin-top: 5px; font-size: 12px; }
+    .right { display: flex; align-items: center; gap: 10px; }
+    .pill { border-radius: 9px; padding: 7px 10px; font-size: 10px; font-weight: 800; color: var(--amber); background: #ffb84d1b; white-space: nowrap; }
+    button { border: 0; cursor: pointer; color: var(--text); }
+    .ai, .tab, .chip, .btn { border-radius: 12px; background: var(--raised); padding: 10px 14px; }
+    .ai { color: var(--blue); font-weight: 800; }
+    nav { display: flex; gap: 7px; overflow-x: auto; padding: 18px 0; scrollbar-width: thin; }
+    .tab { background: transparent; border: 1px solid #536073; color: #c9d2df; white-space: nowrap; font-size: 13px; }
+    .tab.active { background: #50495d; border-color: #50495d; color: white; }
+    main { display: grid; gap: 15px; }
+    .title h1 { margin: 0; font-size: 25px; }
+    .title p { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel, .metric { background: var(--surface); border-radius: 17px; padding: 15px; }
+    .panel h2 { margin: 0 0 13px; color: var(--muted); font-size: 11px; letter-spacing: .055em; }
+    .panel h2 span { float: right; color: var(--blue); font-size: 10px; letter-spacing: 0; }
+    .metric .label { font-size: 11px; color: var(--muted); }
+    .metric strong { display: block; margin: 6px 0 3px; font-size: 21px; }
+    .metric small { font-size: 10px; }
+    .blue { color: var(--blue); } .green { color: var(--green); } .amber { color: var(--amber); } .red { color: var(--red); }
+    .chart { width: 100%; height: 125px; display: block; }
+    .chart path { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart .gridline { stroke: #202b3b; stroke-width: 1; }
+    .legend { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; flex-wrap: wrap; }
+    .network { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .network-item { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 11px; background: var(--raised); font-size: 11px; }
+    .dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--green); }
+    .network-item small { margin-left: auto; }
+    .line { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; font-size: 12px; border-bottom: 1px solid #202b3b; }
+    .line:last-child { border-bottom: 0; }
+    .line span:first-child { color: var(--muted); }
+    .line span:last-child { font-weight: 600; }
+    .check { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 12px; }
+    .check input { accent-color: var(--green); width: 16px; height: 16px; }
+    .bar { height: 5px; margin-top: 7px; background: var(--raised); border-radius: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--green); border-radius: inherit; }
+    .idea { padding: 10px 0; border-bottom: 1px solid #202b3b; }
+    .idea:last-child { border: 0; }
+    .idea-top { display: flex; justify-content: space-between; gap: 14px; font-size: 12px; }
+    .idea small { display: block; margin-top: 3px; }
+    .btn { background: var(--green); color: var(--bg); font-size: 12px; font-weight: 800; }
+    .btn.secondary { background: var(--blue); }
+    .btn:disabled { background: var(--raised); color: var(--muted); cursor: not-allowed; }
+    .full { width: 100%; margin-top: 10px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { font-size: 11px; color: var(--muted); border: 1px solid #475367; }
+    .chip.selected { color: var(--text); border-color: var(--purple); background: #a992ff2c; }
+    .notice { padding: 11px 13px; background: var(--raised); border-radius: 11px; color: var(--muted); font-size: 12px; }
+    .badge { display: inline-block; padding: 5px 8px; border-radius: 8px; font-size: 9px; font-weight: 800; background: #00d99a20; color: var(--green); }
+    .badge.warn { background: #ffb84d20; color: var(--amber); }
+    .badge.stop { background: #ff5c6820; color: var(--red); }
+    .order { padding: 10px 0; border-bottom: 1px solid #202b3b; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    .order p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .warning { color: var(--amber); font-size: 11px; line-height: 1.5; }
+    footer { margin-top: 19px; color: var(--muted); font-size: 9px; letter-spacing: .04em; }
+    dialog { width: min(500px, calc(100vw - 28px)); color: var(--text); background: var(--surface); border: 1px solid #344155; border-radius: 18px; padding: 22px; }
+    dialog::backdrop { background: #000a; }
+    dialog h2 { margin-top: 0; }
+    @media (max-width: 600px) {
+      .app { padding: 13px 14px 36px; }
+      .grid.three { grid-template-columns: 1fr; }
+      .metric { padding: 12px; }
+      .metric strong { font-size: 18px; }
+      .title h1 { font-size: 22px; }
+      .network-item { padding: 9px 7px; font-size: 10px; }
+      .line { gap: 10px; font-size: 11px; }
+      .line span:last-child { max-width: 58%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="brand">SMC / TRADING DESK</div>
+        <div class="subtitle">NIFTY + BANKNIFTY · Strategy v6 · browser preview</div>
+      </div>
+      <div class="right">
+        <span class="pill">PAPER ONLY</span>
+        <button class="ai" id="assistant">AI</button>
+      </div>
+    </header>
+    <nav id="nav" aria-label="App sections"></nav>
+    <main id="content"></main>
+    <footer>ILLUSTRATIVE DEMO · NOT LIVE MARKET DATA · NOT FINANCIAL ADVICE</footer>
+  </div>
+  <dialog id="ai-dialog">
+    <h2>Strategy assistant</h2>
+    <p class="badge">OFFLINE RULE EXPLAINER</p>
+    <p class="muted">Long setup: close above EMA 200, recent sell-side sweep or bullish FVG reclaim, RSI(2) ≤ 10 and IBS ≤ 0.30. Signal is confirmed at bar close and simulated at the next bar open.</p>
+    <p class="warning">Gemini/Firebase analysis is not configured. This preview sends no account or trade data.</p>
+    <button class="btn" id="close-ai">Close</button>
+  </dialog>
+  <script>
+    const tabs = ["Overview", "Research", "Strategy", "Validate", "Risk", "Paper", "Health"];
+    const groups = [["Monitoring","blue"],["Market data","blue"],["Research","purple"],["Strategy","amber"],["Backtest","amber"],["Validation","green"],["Risk","red"],["Paper execution","green"]];
+    const gates = ["Signal structure check","Market data freshness","Duplicate signal guard","Trading session gate","News window gate","Schema / symbol check","Spread threshold","Price sanity bounds","Conflict resolver","Replay / backtest tester","Explainability reason","Reject logger"];
+    const ideas = [["London open range reclaim","NIFTY · long bias",86],["NY session trend pullback","BANKNIFTY · watch",72],["Asia range fade","NIFTY FUT · queued",61],["Post-news continuation","BANKNIFTY · needs data",48],["Friday close drift","NIFTY · risk flag",27]];
+    const state = { tab: "Overview", market: "NIFTY 50", timeframe: "1D", kill: false, gates: gates.map(() => true), orders: [], note: "" };
+    const content = document.querySelector("#content");
+    const nav = document.querySelector("#nav");
+    const money = n => Number(n).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+    const panel = (title, trailing, body) => `<section class="panel"><h2>${title}${trailing ? `<span>${trailing}</span>` : ""}</h2>${body}</section>`;
+    const metric = (name, value, detail, tint) => `<div class="metric"><div class="label">${name}</div><strong class="${tint}">${value}</strong><small>${detail}</small></div>`;
+    const line = (name, value, color = "") => `<div class="line"><span>${name}</span><span class="${color}">${value}</span></div>`;
+    const check = (label, passed) => `<div class="check"><span class="${passed ? "green" : "red"}">${passed ? "✓" : "×"}</span><span>${label}</span></div>`;
+    const button = (label, action, cls = "btn") => `<button class="${cls}" data-action="${action}">${label}</button>`;
+    const chart = `<svg class="chart" viewBox="0 0 600 130" preserveAspectRatio="none" aria-label="Illustrative price chart"><path class="gridline" d="M0 30H600M0 65H600M0 100H600"/><path d="M0 105 35 87 70 98 105 64 140 76 175 52 210 68 245 37 280 48 315 24 350 39 385 19 420 34 455 12 490 28 525 8 560 23 600 4"/></svg>`;
+    const network = panel("96-AGENT NETWORK", "8 × 12", `<div class="network">${groups.map(([name,color]) => `<div class="network-item"><i class="dot ${color}" style="background:var(--${color})"></i>${name}<small>12</small></div>`).join("")}</div>`);
+    function renderNav() {
+      nav.innerHTML = tabs.map((tab, i) => `<button class="tab ${state.tab === tab ? "active" : ""}" data-tab="${tab}">${["⌂","◎","▤","✓","◇","⇄","⌁"][i]} &nbsp;${tab}</button>`).join("");
+    }
+    function overview() {
+      return `<div class="title"><h1>System overview</h1><p>8 agent groups · 96 illustrative agents</p></div>
+        <div class="grid">${metric("Agent runs","3,906","+12.4%","blue")}${metric("Signals checked","1,284","21 validated","green")}${metric("Paper orders","212","sandbox only","amber")}${metric("Risk blocks","14","all logged","red")}</div>
+        ${panel("NIFTY 50 · SAMPLE PRICE SERIES","DEMO",`<strong style="font-size:23px">23,450.00</strong> <span class="green">+0.42% · illustrative</span>${chart}<div class="legend"><span class="blue">EMA 50&nbsp; 23,300</span><span class="amber">EMA 200&nbsp; 22,900</span><span class="muted">ATR 14&nbsp; 120</span></div>`)}
+        ${network}
+        ${panel("MORNING ONE-PAGER","4 / 5 ready",["Services healthy · 12 / 12","Demo data feeds checked","Risk limits loaded","Paper lane armed","Live approval · not granted"].map((x,i)=>check(x,i<4)).join(""))}
+        ${panel("QUICK ACTIONS","",`<div class="toolbar">${button("Review strategy","tab:Strategy")}${button("Risk limits","tab:Risk","btn secondary")}</div>`)}`;
+    }
+    function research() {
+      const markets = ["NIFTY 50","BANKNIFTY","NIFTY FUT","BANKNIFTY FUT"];
+      return `<div class="title"><h1>Market &amp; research</h1><p>Sample snapshots · no live feed connected</p></div>
+        <div class="toolbar">${markets.map(x=>`<button class="chip ${state.market===x?"selected":""}" data-market="${x}">${x}</button>`).join("")}</div>
+        ${panel(state.market,"DEMO SNAPSHOT",`<strong style="font-size:24px">${state.market.includes("BANK")?"51,820.00":"23,450.00"}</strong><p class="muted">Reference price · not real-time</p>${chart}${check("Macro trend above EMA 200",true)}${check("Sweep + FVG context",true)}${check("Session and VIX guards",true)}`)}
+        ${panel("RANKED IDEAS","evidence, not predictions",ideas.map(([name,detail,score],i)=>`<div class="idea"><div class="idea-top"><div>#${i+1} &nbsp;${name}<small>${detail}</small></div><b class="${score>65?"green":"amber"}">${score}%</b></div><div class="bar"><i style="width:${score}%"></i></div></div>`).join("")+button("Queue sample in paper lane","build-paper","btn full"))}`;
+    }
+    function strategy() {
+      return `<div class="title"><h1>Strategy &amp; backtest</h1><p>SMC Institutional Sweep + FVG Reclaim v6</p></div>
+        <div class="toolbar">${["1D","1H","15M","5M"].map(x=>`<button class="chip ${state.timeframe===x?"selected":""}" data-timeframe="${x}">${x}</button>`).join("")}</div>
+        ${panel("STRATEGY RULES SPEC","NON-REPAINTING · BAR CLOSE",line("Structure","5-bar swing pivots · liquidity sweep")+line("FVG","Recent imbalance reclaim · 15 bars")+line("Long filter","Close > EMA 200 · RSI(2) ≤ 10 · IBS ≤ 0.30")+line("Short filter","Close < EMA 50 < EMA 200 · prior RSI(5) ≥ 75")+line("Execution","Signal at close → next bar open")+line("Bracket","Stop 3.5 × ATR · target 2.0 × ATR")+line("Exit","Reclaim profit exit or 16-bar time stop"))}
+        ${panel("SAMPLE SETUP","ILLUSTRATIVE",`<h2 class="green" style="font-size:17px">LONG · SWEEP + FVG</h2>${line("Market",state.market)}${line("Entry reference","23,450.00")}${line("Stop loss","23,030.00")}${line("Take profit","23,690.00")}<p class="warning">Fabricated UI sample, not a live quote or recommendation.</p>${button("Build paper order","build-paper","btn full")}`)}
+        <div class="grid">${metric("Trades","428","5Y sample","blue")}${metric("Win rate","58.4%","illustrative","green")}${metric("Profit factor","1.42","net costs","amber")}</div>`;
+    }
+    function validate() {
+      const passed = state.gates.filter(Boolean).length;
+      return `<div class="title"><h1>Validation hub</h1><p>AI suggests · rules validate</p></div>
+        <div class="grid three">${metric("Suggested","180","demo","blue")}${metric("Rejected","159","code gates","red")}${metric("Validated","21","paper eligible","green")}</div>
+        ${panel("12 VALIDATION GATES",`${passed} / 12 passed`,gates.map((name,i)=>`<label class="check"><input type="checkbox" data-gate="${i}" ${state.gates[i]?"checked":""}><span>${name}</span><small class="${state.gates[i]?"green":"red"}">${state.gates[i]?"passed":"blocking"}</small></label>`).join(""))}
+        ${panel("REJECT LOG","recent",["stale-data · feed outside freshness limit","session-gate · outside entry window","spread-gate · spread exceeded cap","duplicate-guard · repeated setup"].map(x=>check(x,false)).join(""))}`;
+    }
+    function risk() {
+      return `<div class="title"><h1>Risk &amp; limits</h1><p>Hard limits · paper routing guard</p></div>
+        ${panel("EMERGENCY KILL SWITCH",state.kill?"ARMED · PAUSED":"DISARMED · PAPER ONLY",`<label class="check"><input type="checkbox" id="kill" ${state.kill?"checked":""}><span>${state.kill?"Pause all order progression":"Allow paper simulation (risk gates still apply)"}</span></label>`)}
+        <div class="grid">${metric("Daily loss cap","3.0%","current 0.0%","amber")}${metric("Open positions",`${state.orders.filter(x=>x.stage!=="JOURNALED").length} / 3`,"paper only","blue")}</div>
+        ${panel("12 HARD LIMITS","NO AGENT OVERRIDES",line("Risk per trade","1.0% equity")+line("Daily loss cap","3.0% equity")+line("Open positions","max 3")+line("Stop distance","3.5 × ATR")+line("Target distance","2.0 × ATR")+line("Maximum hold","16 bars")+line("Duplicate signal","blocked")+line("Entry window","09:15–14:15 IST (optional)")+line("VIX guard","24.0 cap (optional)")+line("Max order size","risk sized")+line("Order direction","strategy gated")+line("Live broker routing","disabled","red"))}
+        ${panel("RISK LOG","",check("14:12 · spread-gate · rejected",false)+check("13:48 · daily-loss · passed",true))}`;
+    }
+    function paper() {
+      const stages = ["BUILT","ROUTED","SANDBOX","FILLED","JOURNALED"];
+      const active = state.orders.find(x=>x.stage!=="JOURNALED");
+      const allowed = !state.kill && state.gates.every(Boolean) && state.orders.filter(x=>x.stage!=="JOURNALED").length < 3;
+      return `<div class="title"><h1>Paper execution</h1><p>Paper first · no broker connection</p></div>
+        ${panel("PAPER ORDER LANE","SANDBOX",`<div class="toolbar">${stages.map((s,i)=>`<span class="badge ${active&&stages.indexOf(active.stage)>=i?"":"warn"}">${i+1} ${s}</span>`).join("")}</div>${button("Build sample paper order","build-paper","btn full")}${button("Advance one stage","advance-paper","btn secondary full")}${!allowed?`<p class="warning">Routing is blocked by a failed gate, kill switch, or position limit.</p>`:""}`)}
+        ${panel("ORDER BOOK",`${state.orders.length} simulated`,state.orders.length?state.orders.map(o=>`<div class="order"><div class="order-head"><b>${o.id} · ${o.symbol} · ${o.side}</b><span class="badge warn">${o.stage}</span></div><p>${o.qty} units · entry ${money(o.entry)} · SL ${money(o.stop)} · TP ${money(o.target)}</p></div>`).join(""):`<p class="muted">Empty. Build a sample order to see its controlled lifecycle.</p>`)}
+        ${panel("GO-LIVE APPROVAL","LOCKED",`<p class="muted">Live trading is intentionally unavailable. No broker adapter, credential storage, or live order route is included.</p><button class="btn full" disabled>LIVE DISABLED · PAPER MODE ONLY</button>`)}`;
+    }
+    function health() {
+      const services = ["Feed collector","Candle builder","Research queue","Signal validator","Risk guard","Paper router","Sandbox adapter","Journal writer","Drift monitor","Alert sender","Error catcher","Recovery watchdog"];
+      return `<div class="title"><h1>Watchdog &amp; health</h1><p>Monitoring layer · illustrative statuses</p></div>
+        ${panel("SERVICE HEALTH","12 / 12 NOMINAL",`<div class="network">${services.map((x,i)=>`<div class="network-item"><i class="dot" style="background:var(--${i===5?"amber":"green"})"></i>${x}</div>`).join("")}</div>`)}
+        ${panel("DRIFT DETECTION","INSIDE BAND",`${chart}${line("Paper vs expected","0.12% gap")}${line("Latency","184 ms · sample")}${line("Error rate","0.3% · sample")}`)}
+        ${panel("WATCHDOG ALERTS","",check("Feed retry · recovered",true)+check("Stale-candle warning · resolved",true)+check("Broker heartbeat · not configured",false))}`;
+    }
+    function render() {
+      renderNav();
+      const views = {Overview:overview,Research:research,Strategy:strategy,Validate:validate,Risk:risk,Paper:paper,Health:health};
+      content.innerHTML = views[state.tab]()+ (state.note?`<div class="notice">● &nbsp;${state.note}</div>`:"");
+    }
+    function buildOrder() {
+      const allowed = !state.kill && state.gates.every(Boolean) && state.orders.filter(x=>x.stage!=="JOURNALED").length < 3;
+      if (!allowed) { state.note = "Blocked by kill switch, validation gates, or 3-position limit."; render(); return; }
+      const entry=23450, risk=120*3.5;
+      state.orders.unshift({id:`P-${2401+state.orders.length}`,symbol:state.market,side:"LONG",entry,stop:entry-risk,target:entry+120*2,qty:Math.max(1,Math.floor(10000/risk)),stage:"BUILT"});
+      state.note = `Illustrative ${state.market} paper order built. No broker order was sent.`;
+      state.tab="Paper"; render();
+    }
+    document.addEventListener("click", e => {
+      const t=e.target.closest("button"); if(!t)return;
+      if(t.dataset.tab){state.tab=t.dataset.tab;state.note="";render();}
+      if(t.dataset.market){state.market=t.dataset.market;render();}
+      if(t.dataset.timeframe){state.timeframe=t.dataset.timeframe;render();}
+      if(t.dataset.action?.startsWith("tab:")){state.tab=t.dataset.action.slice(4);render();}
+      if(t.dataset.action==="build-paper")buildOrder();
+      if(t.dataset.action==="advance-paper"){
+        if(state.kill){state.note="Kill switch is armed; paper progression is paused.";}
+        else if(!state.gates.every(Boolean)){state.note="Validation gate failed; paper progression is paused.";}
+        else {const o=state.orders.find(x=>x.stage!=="JOURNALED"); if(!o)state.note="Build a paper order first.";else{o.stage=["BUILT","ROUTED","SANDBOX","FILLED","JOURNALED"][["BUILT","ROUTED","SANDBOX","FILLED","JOURNALED"].indexOf(o.stage)+1];state.note=`${o.id} advanced to ${o.stage.toLowerCase()}.`;}}
+        render();
+      }
+    });
+    document.addEventListener("change",e=>{
+      if(e.target.dataset.gate!==undefined){state.gates[Number(e.target.dataset.gate)]=e.target.checked;render();}
+      if(e.target.id==="kill"){state.kill=e.target.checked;state.note=state.kill?"Kill switch armed; paper flow paused.":"Kill switch disarmed.";render();}
+    });
+    document.querySelector("#assistant").onclick=()=>document.querySelector("#ai-dialog").showModal();
+    document.querySelector("#close-ai").onclick=()=>document.querySelector("#ai-dialog").close();
+    render();
+  </script>
+</body>
+</html>
